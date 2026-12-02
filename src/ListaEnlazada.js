@@ -1,10 +1,18 @@
-import { Nodo } from "../src/nodo.js";
+import { Nodo } from "./nodo.js";
 
 export class ListaEnlazada {
     constructor() {
         this.cabeza = null;
         this.cola = null;
         this.tamanio = 0;
+    }
+
+    estaVacia() {
+        return this.cabeza === null;
+    }
+
+    obtenerTamanio() {
+        return this.tamanio;
     }
 
     agregar_inicio(dato) {
@@ -34,6 +42,30 @@ export class ListaEnlazada {
         this.cola.siguiente = newNodo;
         this.cola = newNodo;
         this.tamanio++;
+    }
+
+    agregarAlInicio(dato) {
+        this.agregar_inicio(dato);
+    }
+
+    agregarAlFinal(dato) {
+        this.agregar_final(dato);
+    }
+
+    recorrer(callback) {
+        let actual = this.cabeza;
+        while (actual !== null) {
+            callback(actual.dato);
+            actual = actual.siguiente;
+        }
+    }
+
+    aArreglo() {
+        const elementos = [];
+        this.recorrer((dato) => {
+            elementos.push(dato);
+        });
+        return elementos;
     }
 
     buscar(condicion) {

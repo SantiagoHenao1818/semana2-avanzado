@@ -1,103 +1,46 @@
-
-import { Nodo } from "../src/nodo.js";
 import { ListaEnlazada } from "../src/ListaEnlazada.js";
-import { RegistroClinico } from "../src/RegistroClinico.js";
 
-
-const n1 = new Nodo({ motivo: "vacunacion anual", costo: 85000 });
-const n2 = new Nodo({ motivo: "Control de peso", costo: 40000 });
-const n3 = new Nodo({ motivo: "Limpieza dental", costo: 150000 });
-n1.siguiente = n2;
-n2.siguiente = n3;
-
-let costoTotal=0;
-let actual = n1
-
-while (actual !== null) {
-    console.log(actual)
-    
-    costoTotal+= actual.dato.costo;
-    actual = actual.siguiente;
+function revisarCaso(titulo, lista) {
+    console.log(`\n--- ${titulo} ---`);
+    console.log("aArreglo():", lista.aArreglo());
+    console.log("cabeza:", lista.cabeza?.dato ?? null);
+    console.log("cola:", lista.cola?.dato ?? null);
+    console.log("cabeza === cola:", lista.cabeza !== null && lista.cabeza === lista.cola);
+    console.log("tamanio:", lista.obtenerTamanio(), "| estaVacia:", lista.estaVacia());
 }
-console.log("Costo total: ", costoTotal)
 
+const c1 = new ListaEnlazada();
+c1.agregarAlFinal({ fecha: "02/02", motivo: "Vacunación", veterinario: "Dra. Ríos", costo: 85000 });
+revisarCaso("1. Final en lista vacía", c1);
 
-/*Romper el Nodo. 
-import { Nodo } from "../src/nodo.js";
-const n1 = new Nodo({ motivo: "vacunacion anual", costo: 85000 });
-const n2 = new Nodo({ motivo: "Control de peso", costo: 40000 });
-const n3 = new Nodo({ motivo: "Limpieza dental", costo: 150000 });
-n1.siguiente = n2;
-n2.siguiente = n3;
+const c2 = new ListaEnlazada();
+c2.agregarAlFinal({ fecha: "02/02", motivo: "Vacunación", veterinario: "Dra. Ríos", costo: 85000 });
+c2.agregarAlFinal({ fecha: "15/03", motivo: "Control de peso", veterinario: "Dr. Gómez", costo: 40000 });
+revisarCaso("2. Final en lista con 1 nodo", c2);
 
-n1.siguiente=null;
+const c3 = new ListaEnlazada();
+c3.agregarAlFinal({ fecha: "02/02", motivo: "Vacunación", veterinario: "Dra. Ríos", costo: 85000 });
+c3.agregarAlFinal({ fecha: "15/03", motivo: "Control de peso", veterinario: "Dr. Gómez", costo: 40000 });
+c3.agregarAlFinal({ fecha: "20/05", motivo: "Limpieza dental", veterinario: "Dra. Ríos", costo: 150000 });
+revisarCaso("3. Final en lista con varios nodos", c3);
 
+const c4 = new ListaEnlazada();
+c4.agregarAlInicio({ fecha: "01/01", motivo: "Ficha antigua", veterinario: "Dr. Gómez", costo: 50000 });
+revisarCaso("4. Inicio en lista vacía", c4);
 
-let actual = n1
+const c5 = new ListaEnlazada();
+c5.agregarAlFinal({ fecha: "15/03", motivo: "Control de peso", veterinario: "Dr. Gómez", costo: 40000 });
+c5.agregarAlInicio({ fecha: "02/02", motivo: "Vacunación", veterinario: "Dra. Ríos", costo: 85000 });
+revisarCaso("5. Inicio en lista con 1 nodo", c5);
 
-while (actual !== null) {
-    console.log(actual)
-    actual = actual.siguiente;
-}
-*/
+const c6 = new ListaEnlazada();
+c6.agregarAlFinal({ fecha: "15/03", motivo: "Control de peso", veterinario: "Dr. Gómez", costo: 40000 });
+c6.agregarAlFinal({ fecha: "20/05", motivo: "Limpieza dental", veterinario: "Dra. Ríos", costo: 150000 });
+c6.agregarAlInicio({ fecha: "02/02", motivo: "Vacunación", veterinario: "Dra. Ríos", costo: 85000 });
+c6.agregarAlInicio({ fecha: "10/01", motivo: "Atención previa", veterinario: "Dr. Gómez", costo: 60000 });
+revisarCaso("6. Inicio en lista con varios nodos", c6);
 
-
-
-const lista = new ListaEnlazada();
-
-lista.agregar_inicio({ motivo: "vacunacion anual", costo: 85000 });
-lista.agregar_final({ motivo: "Control de peso", costo: 40000 });
-lista.agregar_final({ motivo: "Limpieza dental", costo: 150000 });
-
-console.log("Tamaño:", lista.tamanio);
-console.log("Cabeza:", lista.cabeza);
-console.log("Cola:", lista.cola);
-
-console.log("Borrar en vacía:", lista.eliminar((d) => d.motivo === "algo"));
-console.log("Estado -> cabeza:", lista.cabeza, "| cola:", lista.cola, "| tamaño:", lista.tamanio);
-
-
-lista.agregar_inicio({ motivo: "vacunacion anual", costo: 85000 });
-console.log("Borrar único nodo:", lista.eliminar((d) => d.motivo === "vacunacion anual"));
-console.log("Estado -> cabeza:", lista.cabeza, "| cola:", lista.cola, "| tamaño:", lista.tamanio);
-
-
-lista.agregar_final({ motivo: "vacunacion anual", costo: 85000 });
-lista.agregar_final({ motivo: "Limpieza dental", costo: 150000 });
-
-console.log("Buscar:", lista.buscar((d) => d.motivo === "Limpieza dental"));
-console.log("Insertar después de vacunación:", lista.insertarDespuesDe(
-    (d) => d.motivo === "vacunacion anual",
-    { motivo: "Control de peso", costo: 40000 }
-));
-
-
-console.log("Borrar cabeza:", lista.eliminar((d) => d.motivo === "vacunacion anual"));
-console.log("Cabeza nueva:", lista.cabeza?.dato, "| Cola:", lista.cola?.dato, "| Tamaño:", lista.tamanio);
-
-console.log("Borrar cola:", lista.eliminar((d) => d.motivo === "Limpieza dental"));
-console.log("Cabeza:", lista.cabeza?.dato, "| Cola nueva:", lista.cola?.dato, "| Tamaño:", lista.tamanio);
-
-console.log("Borrar inexistente:", lista.eliminar((d) => d.motivo === "no existe"));
-console.log("Cabeza:", lista.cabeza?.dato, "| Cola:", lista.cola?.dato, "| Tamaño:", lista.tamanio);
-
-
-
-
-const clinica = new RegistroClinico();
-
-clinica.agregarAtencion("Lola", { motivo: "vacunacion anual", costo: 85000 });
-clinica.agregarAtencion("Lola", { motivo: "Control de peso", costo: 40000 });
-clinica.agregarAtencion("Lola", { motivo: "Limpieza dental", costo: 150000 });
-
-
-clinica.agregarAtencion("Toby", { motivo: "Vacunacion rabia", costo: 120000 });
-clinica.agregarAtencion("Toby", { motivo: "Consulta general", costo: 65000 });
-clinica.agregarAtencion("Toby", { motivo: "Vacunacion refuerzo", costo: 80000 });
-
-clinica.agregarAtencion("Mía", { motivo: "Examen de sangre", costo: 190000 });
-clinica.agregarAtencion("Mía", { motivo: "Vacunacion anual", costo: 90000 });
-
-console.log("Lola:", clinica.resumenMascota("Lola"), "| Última vacuna:", clinica.ultimaVacunacion("Lola"));
-console.log("Toby:", clinica.resumenMascota("Toby"), "| Última vacuna:", clinica.ultimaVacunacion("Toby"));
-console.log("Mía:", clinica.resumenMascota("Mía"), "| Última vacuna:", clinica.ultimaVacunacion("Mía"));
+console.log("\n--- Prueba de recorrer(callback) sobre caso 6 ---");
+c6.recorrer((atencion) => {
+    console.log(`${atencion.fecha} - ${atencion.motivo} ($${atencion.costo})`);
+});

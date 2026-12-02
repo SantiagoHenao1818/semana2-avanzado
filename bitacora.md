@@ -196,3 +196,152 @@ export class RegistroClinico {
     }
 }
 ```
+
+---
+
+# Cambios de referencias y complejidad
+
+En los diagramas, `N` representa el nodo nuevo. `siguiente` es la referencia que conecta cada nodo con el próximo y el último nodo siempre apunta a `null`.
+
+## Agregar al inicio: `agregarAlInicio(dato)`
+
+El método crea un nodo y lo conecta antes de la cabeza actual. Si la lista estaba vacía, el nuevo nodo queda siendo a la vez la `cabeza` y la `cola`.
+
+**Lista vacía**
+
+Antes:
+
+```text
+cabeza = null
+cola   = null
+```
+
+Después:
+
+```text
+cabeza, cola
+     |
+     v
+   [N] ──siguiente──> null
+```
+
+**Un nodo**
+
+Antes:
+
+```text
+cabeza, cola
+     |
+     v
+   [A] ──siguiente──> null
+```
+
+Después de agregar `N` al inicio:
+
+```text
+cabeza                  cola
+   |                      |
+   v                      v
+ [N] ──siguiente──> [A] ──siguiente──> null
+```
+
+**Varios nodos**
+
+Antes:
+
+```text
+cabeza                                      cola
+   |                                          |
+   v                                          v
+ [A] ──siguiente──> [B] ──siguiente──> [C] ──siguiente──> null
+```
+
+Después de agregar `N` al inicio:
+
+```text
+cabeza                                                  cola
+   |                                                      |
+   v                                                      v
+ [N] ──siguiente──> [A] ──siguiente──> [B] ──siguiente──> [C] ──siguiente──> null
+```
+
+La `cola` no cambia cuando la lista ya tenía nodos; solo cambia `cabeza`.
+
+## Agregar al final: `agregarAlFinal(dato)`
+
+El método usa directamente `cola` para enlazar el nodo nuevo, sin recorrer la lista. Si estaba vacía, `cabeza` y `cola` apuntan al mismo nodo nuevo.
+
+**Lista vacía**
+
+Antes:
+
+```text
+cabeza = null
+cola   = null
+```
+
+Después:
+
+```text
+cabeza, cola
+     |
+     v
+   [N] ──siguiente──> null
+```
+
+**Un nodo**
+
+Antes:
+
+```text
+cabeza, cola
+     |
+     v
+   [A] ──siguiente──> null
+```
+
+Después de agregar `N` al final:
+
+```text
+cabeza                  cola
+   |                      |
+   v                      v
+ [A] ──siguiente──> [N] ──siguiente──> null
+```
+
+**Varios nodos**
+
+Antes:
+
+```text
+cabeza                                      cola
+   |                                          |
+   v                                          v
+ [A] ──siguiente──> [B] ──siguiente──> [C] ──siguiente──> null
+```
+
+Después de agregar `N` al final:
+
+```text
+cabeza                                                  cola
+   |                                                      |
+   v                                                      v
+ [A] ──siguiente──> [B] ──siguiente──> [C] ──siguiente──> [N] ──siguiente──> null
+```
+
+La `cabeza` no cambia cuando la lista ya tenía nodos; el enlace que era `null` en la antigua `cola` pasa a apuntar al nuevo nodo y `cola` se actualiza.
+
+## Complejidad temporal y espacial
+
+Sea `n` la cantidad de nodos. El espacio auxiliar no incluye el almacenamiento de los nodos ya existentes ni la memoria que pudiera usar el `callback`.
+
+| Método | Complejidad temporal | Complejidad espacial | Motivo |
+|---|---:|---:|---|
+| `agregarAlInicio(dato)` | O(1) | O(1) | Crea un nodo y actualiza un número fijo de referencias y el tamaño. |
+| `agregarAlFinal(dato)` | O(1) | O(1) | Usa `cola` directamente; no recorre los `n` nodos. |
+| `recorrer(callback)` | O(n) | O(1) | Visita cada nodo una vez y mantiene solo la referencia `actual`. |
+| `aArreglo()` | O(n) | O(n) | Recorre los nodos y construye un arreglo con los `n` datos. |
+| `estaVacia()` | O(1) | O(1) | Comprueba si `cabeza` es `null`. |
+| `obtenerTamanio()` | O(1) | O(1) | Devuelve el contador `tamanio`, que se mantiene actualizado. |
+
+`agregar_inicio(dato)` y `agregar_final(dato)` son los métodos internos llamados por `agregarAlInicio(dato)` y `agregarAlFinal(dato)`, respectivamente; por eso los alias públicos tienen la misma complejidad.
