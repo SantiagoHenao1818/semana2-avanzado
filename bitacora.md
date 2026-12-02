@@ -345,3 +345,80 @@ Sea `n` la cantidad de nodos. El espacio auxiliar no incluye el almacenamiento d
 | `obtenerTamanio()` | O(1) | O(1) | Devuelve el contador `tamanio`, que se mantiene actualizado. |
 
 `agregar_inicio(dato)` y `agregar_final(dato)` son los métodos internos llamados por `agregarAlInicio(dato)` y `agregarAlFinal(dato)`, respectivamente; por eso los alias públicos tienen la misma complejidad.
+
+---
+
+# Cola de turnos veterinarios (FIFO)
+
+La cola enlazada mantiene referencias al primer turno (`frente`) y al último (`final`). Cada nodo enlaza al siguiente mediante `siguiente`; el último apunta a `null`.
+
+## Cambios de referencias
+
+**Encolar a Lola**
+
+```text
+frente, final
+      |
+      v
+  [Lola] ──siguiente──> null
+```
+
+Al estar vacía, tanto `frente` como `final` apuntan al único nodo.
+
+**Encolar a Toby**
+
+```text
+frente                         final
+   |                              |
+   v                              v
+[Lola] ──siguiente──> [Toby] ──siguiente──> null
+```
+
+El antiguo nodo final (Lola) enlaza al nuevo; `final` avanza a Toby.
+
+**Encolar a Mía**
+
+```text
+frente                                          final
+   |                                               |
+   v                                               v
+[Lola] ──siguiente──> [Toby] ──siguiente──> [Mía] ──siguiente──> null
+```
+
+**Desencolar una vez**
+
+Se devuelve Lola y `frente` avanza a Toby. `final` sigue apuntando a Mía.
+
+```text
+frente                            final
+   |                                 |
+   v                                 v
+[Toby] ──siguiente──> [Mía] ──siguiente──> null
+```
+
+## Complejidad temporal y espacial
+
+Sea `n` la cantidad de elementos. El espacio auxiliar por operación no cuenta los elementos que la estructura ya almacena.
+
+| Estructura / método | Tiempo | Espacio auxiliar | Explicación |
+|---|---:|---:|---|
+| `Cola.encolar(dato)` | O(1) | O(1) por operación | Crea un nodo y modifica `final.siguiente`, `final` y `cantidad`; no recorre la cola. El almacenamiento total de `n` nodos es O(n). |
+| `Cola.desencolar()` | O(1) | O(1) | Devuelve el dato del frente y mueve la referencia `frente` a `frente.siguiente`. Si era el último, también pone `final` en `null`. |
+| `Cola.verFrente()` | O(1) | O(1) | Lee el dato del nodo apuntado por `frente`. |
+| `Cola.estaVacia()` | O(1) | O(1) | Comprueba si `frente` es `null`. |
+| `Cola.tamanio()` | O(1) | O(1) | Devuelve el contador `cantidad`. |
+| `Array.push(dato)` | O(1) amortizado; O(n) en una expansión | O(1) amortizado | Añade al final. Si debe ampliar el almacenamiento interno, puede copiar elementos; ese costo se distribuye entre muchas inserciones. El arreglo almacena n elementos en O(n) espacio. |
+| `Array.shift()` | O(n) | O(1) auxiliar | Quita el primer elemento y desplaza/reindexa los elementos restantes para mantener el orden y los índices del arreglo. |
+
+`desencolar()` es O(1) porque el frente ya está guardado en una referencia: se cambia un número fijo de enlaces y no importa cuántos nodos haya detrás. En cambio, `shift()` debe actualizar las posiciones posteriores al primer elemento; por eso una extracción puede tomar O(n). Repetir `shift()` n veces puede requerir O(n²) trabajo en total, mientras que desencolar n veces de la lista enlazada requiere O(n).
+
+## Medición con 100.000 turnos
+
+Prueba ejecutada con `node pruebas/cola.js`, midiendo en cada caso 100.000 encolados/inserciones y 100.000 desencolados/extracciones:
+
+```text
+Cola enlazada (100.000 encolar + desencolar): 4.792ms
+Array push + shift (100.000 encolar + desencolar): 4.738s
+```
+
+Son los tiempos de una ejecución concreta y pueden variar según el equipo y la versión de Node.js. El contraste concuerda con las complejidades: la cola enlazada realiza operaciones constantes; el arreglo con `shift()` realiza trabajo proporcional al número de elementos por extracción.
