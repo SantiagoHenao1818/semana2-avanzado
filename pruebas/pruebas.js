@@ -1,4 +1,6 @@
 import { ListaEnlazada } from "../src/ListaEnlazada.js";
+import { RegistroClinico } from "../src/RegistroClinico.js";
+import { Editor } from "../src/Editor.js";
 
 function revisarCaso(titulo, lista) {
     console.log(`\n--- ${titulo} ---`);
@@ -44,3 +46,67 @@ console.log("\n--- Prueba de recorrer(callback) sobre caso 6 ---");
 c6.recorrer((atencion) => {
     console.log(`${atencion.fecha} - ${atencion.motivo} ($${atencion.costo})`);
 });
+
+// Prueba Editor (Deshacer / Rehacer)//
+
+function leerPila(pila) {
+    const temp = [];
+    const resumen = [];
+
+    while (!pila.estaVacia()) {
+        const item = pila.desapilar();
+        temp.push(item);
+        resumen.push(`${item.tipo} ${item.atencion.motivo}`);
+    }
+
+    for (let i = temp.length - 1; i >= 0; i--) {
+        pila.apilar(temp[i]);
+    }
+
+    return resumen;
+}
+
+function mostrarPasoEditor(numero, descripcion, editor, mascota) {
+    const historial = editor.registro.historiales[mascota]?.aArreglo().map((a) => a.motivo) ?? [];
+    console.log(`\nPaso ${numero}: ${descripcion}`);
+    console.log("  Historial Lola:", historial);
+    console.log("  pilaDeshacer (tope -> fondo):", leerPila(editor.pilaDeshacer));
+    console.log("  pilaRehacer  (tope -> fondo):", leerPila(editor.pilaRehacer));
+}
+
+console.log("\n=== PRUEBA EDITOR (8 PASOS) ===");
+const registro = new RegistroClinico();
+const editor = new Editor(registro);
+const mascota = "Lola";
+
+console.log("Deshacer en vacío:", editor.deshacer());
+console.log("Rehacer en vacío:", editor.rehacer());
+
+const atencionA = { fecha: "02/02", motivo: "A", veterinario: "Dra. Ríos", costo: 85000 };
+const atencionB = { fecha: "15/03", motivo: "B", veterinario: "Dr. Gómez", costo: 40000 };
+const atencionC = { fecha: "20/05", motivo: "C", veterinario: "Dra. Ríos", costo: 150000 };
+
+editor.agregar(mascota, atencionA);
+mostrarPasoEditor(1, "agregar A", editor, mascota);
+
+editor.agregar(mascota, atencionB);
+mostrarPasoEditor(2, "agregar B", editor, mascota);
+
+editor.eliminar(mascota, (d) => d.motivo === "A");
+mostrarPasoEditor(3, "eliminar A", editor, mascota);
+
+editor.deshacer();
+mostrarPasoEditor(4, "deshacer (vuelve A)", editor, mascota);
+
+editor.deshacer();
+mostrarPasoEditor(5, "deshacer (quita B)", editor, mascota);
+
+editor.rehacer();
+mostrarPasoEditor(6, "rehacer (vuelve B)", editor, mascota);
+
+editor.agregar(mascota, atencionC);
+mostrarPasoEditor(7, "agregar C (limpia rehacer)", editor, mascota);
+
+const resultadoPaso8 = editor.rehacer();
+console.log("Retorno rehacer en paso 8:", resultadoPaso8);
+mostrarPasoEditor(8, "rehacer (sin efecto)", editor, mascota);
