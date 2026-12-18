@@ -102,40 +102,32 @@ export class ListaEnlazada {
     }
 
     eliminar(condicion) {
-        if (this.cabeza === null) {
-            return false;
-        }
-
-        if (condicion(this.cabeza.dato)) {
-            this.cabeza = this.cabeza.siguiente;
-            this.tamanio--;
-
-            if (this.cabeza === null) {
-                this.cola = null;
-            }
-
-            return true;
-        }
-
-        let atras = this.cabeza;
-        let actual = this.cabeza.siguiente;
+        let anterior = null;
+        let actual = this.cabeza;
 
         while (actual !== null) {
             if (condicion(actual.dato)) {
-                atras.siguiente = actual.siguiente;
+                const datoEliminado = actual.dato;
 
-                if (actual === this.cola) {
-                    this.cola = atras;
+                if (anterior === null) {
+                    this.cabeza = actual.siguiente;
+                } else {
+                    anterior.siguiente = actual.siguiente;
                 }
 
+                if (actual === this.cola) {
+                    this.cola = anterior;
+                }
+
+                actual.siguiente = null;
                 this.tamanio--;
-                return true;
+                return datoEliminado;
             }
 
-            atras = actual;
+            anterior = actual;
             actual = actual.siguiente;
         }
 
-        return false;
+        return null;
     }
 }

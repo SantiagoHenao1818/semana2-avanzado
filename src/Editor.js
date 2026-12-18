@@ -27,19 +27,16 @@ export class Editor {
         const lista = this.registro.historiales[mascota];
         if (!lista) return null;
 
-        const objetivo = lista.buscar(condicion);
-        if (!objetivo) return null;
-
-        const borrado = lista.eliminar((d) => d === objetivo);
-        if (!borrado) return null;
+        const borrado = lista.eliminar(condicion);
+        if (borrado === null) return null;
 
         this.pilaDeshacer.apilar({
             tipo: "ELIMINAR",
             mascota,
-            atencion: objetivo
+            atencion: borrado
         });
         this._limpiarRehacer();
-        return objetivo;
+        return borrado;
     }
 
     deshacer() {

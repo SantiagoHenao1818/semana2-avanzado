@@ -91,7 +91,7 @@ El flujo normal del ciclo `while` permite que el puntero viajero visite los tres
 Para evaluar la tolerancia y el comportamiento dinámico de los nodos, se simula la pérdida de un enlace a mitad del recorrido mediante la siguiente instrucción:
 
 ```javascript
-n1.siguiente = null; // Rompemos el puente entre el nodo 1 y el nodo 2
+n1.siguiente = null;
 ```
 
 ## ¿Qué pasa con los nodos que se pierden?
@@ -137,11 +137,90 @@ Para mantener el código ordenado y separado por responsabilidades, el proyecto 
 ---
 # Corregir el historial sin romper la cadena
 
+## Diseño previo: referencias al eliminar nodos
+
+En cada dibujo se elimina el primer nodo que cumple la condición. En los casos intermedio y cola, `anterior` conserva el nodo previo a `actual` para reconectar la cadena.
+
+**Eliminar la cabeza (`actual = A`)**
+
+Antes:
+
+```text
+cabeza                         cola
+  |                              |
+  v                              v
+[A] ──siguiente──> [B] ──siguiente──> [C] ──siguiente──> null
+ actual
+```
+
+Después de mover `cabeza` a `actual.siguiente`:
+
+```text
+cabeza                 cola
+  |                      |
+  v                      v
+[B] ──siguiente──> [C] ──siguiente──> null
+```
+
+**Eliminar un nodo intermedio (`actual = B`)**
+
+Antes:
+
+```text
+cabeza                                      cola
+  |                                           |
+  v                                           v
+[A] ──siguiente──> [B] ──siguiente──> [C] ──siguiente──> null
+        anterior       actual
+```
+
+Después de asignar `anterior.siguiente = actual.siguiente`:
+
+```text
+cabeza                         cola
+  |                              |
+  v                              v
+[A] ──siguiente────────────────> [C] ──siguiente──> null
+```
+
+**Eliminar la cola (`actual = C`)**
+
+Antes:
+
+```text
+cabeza                                      cola
+  |                                           |
+  v                                           v
+[A] ──siguiente──> [B] ──siguiente──> [C] ──siguiente──> null
+                            anterior       actual
+```
+
+Después de asignar `anterior.siguiente = null` y `cola = anterior`:
+
+```text
+cabeza                 cola
+  |                      |
+  v                      v
+[A] ──siguiente──> [B] ──siguiente──> null
+```
+
+La cola requiere un recorrido desde `cabeza`: en una lista simplemente enlazada solo se conoce el nodo siguiente, por lo que no se puede avanzar desde `cola` hasta su nodo anterior. Al buscar la cola también se debe conservar `anterior` para actualizar su enlace y la referencia `cola`.
+
+## Complejidad de búsqueda, inserción y eliminación
+
+Suponiendo que evaluar `condicion` toma O(1):
+
+| Operación | Tiempo | Espacio auxiliar | Motivo |
+|---|---:|---:|---|
+| `buscar(condicion)` | O(n) | O(1) | Puede revisar cada nodo hasta encontrar el primero que cumple la condición. |
+| `insertarDespuesDe(condicion, dato)` | O(n) | O(1) | Busca el primer nodo coincidente y luego cambia un número fijo de enlaces; la búsqueda domina el peor caso. |
+| `eliminar(condicion)` | O(n) | O(1) | Recorre con `anterior` y `actual`; borrar la cabeza es O(1), pero encontrar y desconectar otro nodo puede requerir recorrer la lista. |
+
 ## Métodos implementados en `ListaEnlazada`
 
 - **`buscar(condicion)`**: Recorre desde `cabeza` con un `while` y devuelve el dato que cumpla la condición. Si no aparece nada, retorna `null`.
 - **`insertarDespuesDe(condicion, dato)`**: Busca el nodo que cumpla la condición e inserta el nuevo nodo justo después sin cortar lo que sigue. Si se inserta después de la `cola`, actualiza `cola` y suma `1` al `tamanio`.
-- **`eliminar(condicion)`**: Borra el nodo que cumpla la condición reacomodando los enlaces para que la lista no se rompa, actualizando `cabeza`, `cola` y `tamanio` según corresponda.
+- **`eliminar(condicion)`**: Borra el primer nodo que cumpla la condición, devuelve su dato o `null` si no existe y actualiza `cabeza`, `cola` y `tamanio`.
 
 ---
 
@@ -150,8 +229,10 @@ Para mantener el código ordenado y separado por responsabilidades, el proyecto 
 1. **Lista vacía**: Intentar eliminar cuando no hay nodos; no falla y deja `cabeza` y `cola` en `null` con `tamanio` en `0`.
 2. **Único nodo**: Eliminar el único elemento deja la lista vacía (`cabeza: null`, `cola: null`, `tamanio: 0`).
 3. **Eliminar la cabeza**: Mueve `cabeza` al siguiente nodo y resta `1` al `tamanio`.
-4. **Eliminar la cola**: Reasigna `cola` al nodo anterior para que su `.siguiente` quede en `null` y resta `1` al `tamanio`.
-5. **Elemento que no existe**: No modifica enlaces ni `tamanio`.
+4. **Eliminar un nodo intermedio**: El nodo anterior enlaza directamente al siguiente del nodo eliminado.
+5. **Eliminar la cola**: Reasigna `cola` al nodo anterior, deja `cola.siguiente` en `null` y resta `1` al `tamanio`.
+6. **Elemento que no existe**: Devuelve `null` y no modifica enlaces ni `tamanio`.
+7. **Insertar después de la cola**: El nodo nuevo pasa a ser `cola` y su `.siguiente` queda en `null`.
 
 ---
 
