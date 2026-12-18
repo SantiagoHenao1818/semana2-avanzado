@@ -456,6 +456,20 @@ Sea `n` la cantidad de nodos. El espacio auxiliar no incluye el almacenamiento d
 
 `agregar_inicio(dato)` y `agregar_final(dato)` son los métodos internos llamados por `agregarAlInicio(dato)` y `agregarAlFinal(dato)`, respectivamente; por eso los alias públicos tienen la misma complejidad.
 
+## Comparación: lista enlazada y arreglo
+
+Las complejidades son temporales. En la lista enlazada se considera que ya se conservan las referencias `cabeza` y `cola`; para acceder a `k`, la búsqueda de la posición comienza en `cabeza`.
+
+| Operación | Lista enlazada | Arreglo |
+|---|---:|---:|
+| Agregar al final | O(1), usando `cola` | O(1) amortizado con `push`; O(n) si necesita redimensionarse |
+| Agregar al inicio | O(1), actualizando `cabeza` | O(n), porque `unshift` desplaza los elementos |
+| Acceder a la atención número `k` | O(n) en el peor caso, recorriendo desde `cabeza` | O(1), usando el índice |
+| Buscar por condición | O(n), recorriendo nodos | O(n), revisando elementos |
+| Eliminar la primera atención | O(1), avanzando `cabeza` | O(n), porque `shift` desplaza los elementos restantes |
+
+La lista enlazada resulta conveniente para agregar al inicio y eliminar la primera atención porque solo cambia referencias. El arreglo facilita el acceso directo por índice; en cambio, insertar o eliminar al inicio requiere desplazar sus otros elementos.
+
 ---
 
 # Cola de turnos veterinarios (FIFO)

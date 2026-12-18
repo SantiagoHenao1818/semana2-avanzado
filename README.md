@@ -9,6 +9,7 @@ El código está separado en clases pequeñas para poder probar cada estructura 
 ## ¿Qué se puede hacer?
 
 - **Guardar historiales clínicos:** cada mascota tiene una lista enlazada con sus atenciones. Se pueden agregar atenciones, calcular cuántas tiene y cuál es el costo total, además de consultar la última vacunación registrada.
+- **Generar reportes clínicos:** `src/reporte.js` muestra las atenciones, el total y la última vacunación de Lola, Toby y Mía.
 - **Organizar turnos:** la cola atiende los turnos en el mismo orden en que llegaron (FIFO: primero en entrar, primero en salir).
 - **Deshacer y rehacer cambios:** el editor usa pilas para registrar acciones de agregar o eliminar atenciones y permitir deshacerlas o volverlas a aplicar.
 - **Explorar las estructuras:** las pruebas muestran ejemplos de recorridos, cambios en `cabeza` y `cola`, orden de atención y comportamiento cuando una estructura está vacía.
@@ -44,6 +45,12 @@ node pruebas/cola.js
 ```
 
 Los tiempos del benchmark cambian según el equipo y la versión de Node.js.
+
+Para cargar y mostrar los historiales clínicos de ejemplo, ejecuta:
+
+```bash
+node src/reporte.js
+```
 
 Para verificar las seis situaciones de inserción al inicio y al final de una lista enlazada, ejecuta:
 

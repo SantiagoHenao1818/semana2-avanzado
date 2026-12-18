@@ -1,15 +1,19 @@
-import { ListaEnlazada } from "../src/ListaEnlazada.js";
+import { ListaEnlazada } from "./ListaEnlazada.js";
 
 export class RegistroClinico {
     constructor() {
         this.historiales = {};
     }
 
-    agregarAtencion(mascota, atencion) {
+    registrarAtencion(mascota, atencion) {
         if (!this.historiales[mascota]) {
             this.historiales[mascota] = new ListaEnlazada();
         }
-        this.historiales[mascota].agregar_final(atencion);
+        this.historiales[mascota].agregarAlFinal(atencion);
+    }
+
+    agregarAtencion(mascota, atencion) {
+        this.registrarAtencion(mascota, atencion);
     }
 
     resumenMascota(mascota) {
@@ -33,16 +37,6 @@ export class RegistroClinico {
         const lista = this.historiales[mascota];
         if (!lista) return null;
 
-        let actual = lista.cabeza;
-        let ultima = null;
-
-        while (actual !== null) {
-            if (actual.dato.motivo.toLowerCase().includes("vacun")) {
-                ultima = actual.dato;
-            }
-            actual = actual.siguiente;
-        }
-
-        return ultima;
+        return lista.buscar((atencion) => atencion.motivo.toLowerCase().includes("vacun"));
     }
 }

@@ -14,7 +14,7 @@ export class Editor {
     }
 
     agregar(mascota, atencion) {
-        this.registro.agregarAtencion(mascota, atencion);
+        this.registro.registrarAtencion(mascota, atencion);
         this.pilaDeshacer.apilar({
             tipo: "AGREGAR",
             mascota,
@@ -52,7 +52,7 @@ export class Editor {
                 lista.eliminar((d) => d === accion.atencion);
             }
         } else if (accion.tipo === "ELIMINAR") {
-            this.registro.agregarAtencion(accion.mascota, accion.atencion);
+            this.registro.registrarAtencion(accion.mascota, accion.atencion);
         }
 
         this.pilaRehacer.apilar(accion);
@@ -67,7 +67,7 @@ export class Editor {
         const accion = this.pilaRehacer.desapilar();
 
         if (accion.tipo === "AGREGAR") {
-            this.registro.agregarAtencion(accion.mascota, accion.atencion);
+            this.registro.registrarAtencion(accion.mascota, accion.atencion);
         } else if (accion.tipo === "ELIMINAR") {
             const lista = this.registro.historiales[accion.mascota];
             if (lista) {
