@@ -630,7 +630,7 @@ Al finalizar, la sala queda vacía. Una llamada adicional a `Recepcion.llamarSig
 
 ## Diseño previo: catálogo recursivo de servicios
 
-El catálogo de ejemplo tiene un nodo raíz con cuatro categorías y nueve servicios en total. Cada categoría contiene `nombre`, `servicios` y `subcategorias`; cada servicio contiene `nombre` y `precio`. Inicialmente las categorías no tienen subcategorías, por lo que la profundidad del árbol desde la raíz es 2 niveles. Luego se agregará `Oftalmología` bajo `Especializada`, con un servicio; el conteo subirá a 10 y la profundidad de la raíz a 3.
+El catálogo de ejemplo tiene un nodo raíz llamado `Patitas`, cuatro categorías y nueve servicios en total. Cada categoría contiene `nombre`, `servicios` y `subcategorias`; cada servicio contiene `nombre` y `precio`. `Cirugías` contiene la subcategoría `Esterilización`, que incluye `Gata` y `Perro`. La profundidad inicial de la raíz es 3 niveles. Al agregar `Oftalmología` bajo `Especializada`, el conteo sube a 10; la profundidad de `Especializada` pasa de 1 a 2 y la profundidad máxima de la raíz permanece en 3 por la rama de Cirugías.
 
 ### `contarServicios(categoria)`
 
@@ -652,13 +652,49 @@ El catálogo de ejemplo tiene un nodo raíz con cuatro categorías y nueve servi
 
 ### Traza previa de `contarServicios` sobre `Cirugías`
 
-En el catálogo inicial, `Cirugías` contiene dos servicios y no tiene subcategorías. La llamada llega al caso base:
+En el catálogo inicial, `Cirugías` no tiene servicios propios y contiene una subcategoría:
 
 ```text
 contarServicios(Cirugías)
-  servicios propios = 2
-  subcategorías = []
+  servicios propios = 0
+  └─ contarServicios(Esterilización)
+       servicios propios = 2 (Gata y Perro)
+       subcategorías = []
+       retorna 2                 <- caso base
+  combina: 0 + 2
   retorna 2
 ```
+
+### Diseño recursivo de búsqueda, rutas, paquetes y rangos
+
+**`buscarServicio(categoria, nombre)`**
+
+- **Caso base:** al revisar una categoría, si un servicio coincide, retorna ese objeto inmediatamente. Si no quedan subcategorías, retorna `null`.
+- **Reducción:** llama a la misma función sobre cada subcategoría.
+- **Combinación:** cada resultado no nulo se retorna de inmediato; si todas las ramas devuelven `null`, la búsqueda devuelve `null`. Esto evita visitar ramas posteriores después de encontrar el servicio.
+
+**`rutaDeServicio(categoria, nombre)`**
+
+- **Caso base:** si el servicio está en la categoría actual, retorna `[categoria.nombre, servicio.nombre]`; si no se encuentra en ninguna rama, retorna `null`.
+- **Reducción:** busca recursivamente en cada subcategoría.
+- **Combinación:** al recibir una ruta no nula, antepone el nombre de la categoría actual. Así se construye la ruta desde la raíz sin modificar el arreglo de la rama.
+
+**`precioPaquete(categoria)` y `sumarServicios(categoria)`**
+
+- **Caso base:** una categoría sin subcategorías aporta la suma de sus precios propios; una categoría vacía aporta cero.
+- **Reducción:** `sumarServicios` calcula el subtotal de cada subcategoría.
+- **Combinación:** suma servicios propios y subtotales hijos. La función pública `precioPaquete` aplica el descuento una sola vez al total combinado.
+
+**`serviciosEnRango(categoria, min, max)`**
+
+- **Caso base:** una categoría sin servicios ni subcategorías devuelve `[]`.
+- **Reducción:** filtra los servicios de la categoría y visita recursivamente cada subcategoría.
+- **Combinación:** concatena los servicios propios dentro del rango (incluyendo los límites) con los resultados de todas las ramas.
+
+### Error común: descontar en cada llamada
+
+Para el paquete de Cirugías, `Gata` cuesta $280.000 y `Perro` $500.000. El subtotal sin descuento es $780.000 y el precio correcto es `$780.000 × 0,90 = $702.000`.
+
+Si la función recursiva descontara en `Esterilización` y luego otra vez en `Cirugías`, produciría `$780.000 × 0,90 × 0,90 = $631.800`. Ese resultado aplica un descuento total del 19 %, no del 10 %, por eso es incorrecto. Se evita separando la suma recursiva (`sumarServicios`) de la aplicación única del descuento (`precioPaquete`).
 
 Si luego se agregaran subcategorías a `Cirugías`, la misma función las visitaría con llamadas recursivas y sumaría sus resultados; no se cambiaría el código.

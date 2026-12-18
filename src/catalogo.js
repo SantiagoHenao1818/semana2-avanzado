@@ -2,15 +2,15 @@ import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 
 export const catalogo = {
-    nombre: "Catálogo Patitas",
+    nombre: "Patitas",
     servicios: [],
     subcategorias: [
         {
             nombre: "Consultas",
             servicios: [
-                { nombre: "Consulta general", precio: 60000 },
-                { nombre: "Control preventivo", precio: 40000 },
-                { nombre: "Consulta de seguimiento", precio: 35000 },
+                { nombre: "Consulta general", precio: 80000 },
+                { nombre: "Control preventivo", precio: 100000 },
+                { nombre: "Consulta de seguimiento", precio: 150000 },
             ],
             subcategorias: [],
         },
@@ -18,23 +18,29 @@ export const catalogo = {
             nombre: "Vacunación",
             servicios: [
                 { nombre: "Vacuna anual", precio: 85000 },
-                { nombre: "Vacuna antirrábica", precio: 70000 },
+                { nombre: "Vacuna antirrábica", precio: 120000 },
             ],
             subcategorias: [],
         },
         {
             nombre: "Cirugías",
-            servicios: [
-                { nombre: "Esterilización", precio: 280000 },
-                { nombre: "Limpieza dental", precio: 150000 },
+            servicios: [],
+            subcategorias: [
+                {
+                    nombre: "Esterilización",
+                    servicios: [
+                        { nombre: "Gata", precio: 280000 },
+                        { nombre: "Perro", precio: 500000 },
+                    ],
+                    subcategorias: [],
+                },
             ],
-            subcategorias: [],
         },
         {
             nombre: "Especializada",
             servicios: [
-                { nombre: "Dermatología", precio: 120000 },
-                { nombre: "Cardiología", precio: 180000 },
+                { nombre: "Dermatología", precio: 180000 },
+                { nombre: "Cardiología", precio: 200000 },
             ],
             subcategorias: [],
         },
@@ -79,6 +85,77 @@ export function profundidad(categoria) {
     return profundidadMaxima + 1;
 }
 
+export function buscarServicio(categoria, nombre) {
+    for (const servicio of categoria.servicios) {
+        if (servicio.nombre === nombre) {
+            return servicio;
+        }
+    }
+
+    for (const subcategoria of categoria.subcategorias) {
+        const encontrado = buscarServicio(subcategoria, nombre);
+        if (encontrado !== null) {
+            return encontrado;
+        }
+    }
+
+    return null;
+}
+
+function buscarRuta(categoria, nombre) {
+    for (const servicio of categoria.servicios) {
+        if (servicio.nombre === nombre) {
+            return [categoria.nombre, servicio.nombre];
+        }
+    }
+
+    for (const subcategoria of categoria.subcategorias) {
+        const ruta = buscarRuta(subcategoria, nombre);
+        if (ruta !== null) {
+            return [categoria.nombre, ...ruta];
+        }
+    }
+
+    return null;
+}
+
+export function rutaDeServicio(categoria, nombre) {
+    return buscarRuta(categoria, nombre);
+}
+
+function sumarServicios(categoria) {
+    let total = 0;
+    for (const servicio of categoria.servicios) {
+        total += servicio.precio;
+    }
+
+    for (const subcategoria of categoria.subcategorias) {
+        total += sumarServicios(subcategoria);
+    }
+
+    return total;
+}
+
+export function precioPaquete(categoria) {
+    return sumarServicios(categoria) * 0.9;
+}
+
+export function serviciosEnRango(categoria, min, max) {
+    const encontrados = [];
+
+    for (const servicio of categoria.servicios) {
+        if (servicio.precio >= min && servicio.precio <= max) {
+            encontrados.push(servicio);
+        }
+    }
+
+    for (const subcategoria of categoria.subcategorias) {
+        encontrados.push(...serviciosEnRango(subcategoria, min, max));
+    }
+
+    return encontrados;
+}
+
 function demostrarCatalogo() {
     const especializada = catalogo.subcategorias.find(
         (categoria) => categoria.nombre === "Especializada",
@@ -92,12 +169,65 @@ function demostrarCatalogo() {
 
     const serviciosOriginales = contarServicios(catalogo);
     const profundidadOriginal = profundidad(catalogo);
+    const consultaGeneral = buscarServicio(catalogo, "Consulta general");
+    const gata = buscarServicio(catalogo, "Gata");
+    const rango = serviciosEnRango(catalogo, 80000, 150000);
+    const categoriaVacia = {
+        nombre: "Vacía",
+        servicios: [],
+        subcategorias: [],
+    };
 
     assert.equal(serviciosOriginales, 9);
-    assert.equal(profundidadOriginal, 2);
+    assert.equal(profundidadOriginal, 3);
+    assert.equal(profundidad(especializada), 1);
     assert.equal(contarServicios(cirugias), 2);
+    assert.equal(consultaGeneral.precio, 80000);
+    assert.equal(gata.precio, 280000);
+    assert.equal(buscarServicio(catalogo, "Peluquería"), null);
+    assert.deepEqual(
+        rutaDeServicio(catalogo, "Consulta general"),
+        ["Patitas", "Consultas", "Consulta general"],
+    );
+    assert.deepEqual(
+        rutaDeServicio(catalogo, "Gata"),
+        ["Patitas", "Cirugías", "Esterilización", "Gata"],
+    );
+    assert.equal(rutaDeServicio(catalogo, "Peluquería"), null);
+    assert.equal(precioPaquete(cirugias), 702000);
+    assert.equal(sumarServicios(cirugias), 780000);
+    assert.deepEqual(
+        rango.map((servicio) => servicio.nombre),
+        [
+            "Consulta general",
+            "Control preventivo",
+            "Consulta de seguimiento",
+            "Vacuna anual",
+            "Vacuna antirrábica",
+        ],
+    );
+    assert.equal(rango.length, 5);
+    assert.equal(buscarServicio(categoriaVacia, "Nada"), null);
+    assert.equal(rutaDeServicio(categoriaVacia, "Nada"), null);
+    assert.equal(precioPaquete(categoriaVacia), 0);
+    assert.deepEqual(serviciosEnRango(categoriaVacia, 80000, 150000), []);
+    assert.equal(profundidad(categoriaVacia), 1);
+
+    const categoriaConCoincidenciaTemprana = {
+        nombre: "Prueba de retorno temprano",
+        servicios: [{ nombre: "Coincide", precio: 1 }],
+        get subcategorias() {
+            throw new Error("La búsqueda siguió después de encontrar el servicio.");
+        },
+    };
+    assert.deepEqual(
+        buscarServicio(categoriaConCoincidenciaTemprana, "Coincide"),
+        { nombre: "Coincide", precio: 1 },
+    );
 
     console.log(`Catálogo original: ${serviciosOriginales} servicios, ${profundidadOriginal} niveles.`);
+    console.log(`Paquete Cirugías: $${precioPaquete(cirugias).toLocaleString("es-CO")}`);
+    console.log(`Servicios entre $80.000 y $150.000: ${rango.length}`);
     listarCatalogo(catalogo);
 
     especializada.subcategorias.push({
