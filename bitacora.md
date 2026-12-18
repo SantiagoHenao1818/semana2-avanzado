@@ -547,6 +547,44 @@ Array push + shift (100.000 encolar + desencolar): 578.644ms
 
 Son los tiempos de una ejecución concreta y pueden variar según el equipo y la versión de Node.js. El contraste concuerda con las complejidades: la cola enlazada realiza operaciones constantes; el arreglo con `shift()` realiza trabajo proporcional al número de elementos por extracción.
 
+## Simulación del sábado: cálculo manual previo al programa
+
+Cada atención dura 20 minutos. Se anotan las llegadas antes de llamar al siguiente paciente cuando coinciden con la hora en que se libera el consultorio. Las urgencias esperan en su propia cola y tienen prioridad sobre las consultas generales; dentro de cada tipo se respeta el orden de llegada.
+
+| Orden de atención | Mascota | Tipo | Llegada | Inicio de atención | Espera |
+|---:|---|---|---:|---:|---:|
+| 1 | Toby | General | 8:00 | 8:00 | 0 min |
+| 2 | Luna | Urgencia | 8:10 | 8:20 | 10 min |
+| 3 | Kira | Urgencia | 8:25 | 8:40 | 15 min |
+| 4 | Rocky | Urgencia | 9:00 | 9:00 | 0 min |
+| 5 | Max | General | 8:05 | 9:20 | 75 min |
+| 6 | Simón | General | 8:20 | 9:40 | 80 min |
+| 7 | Nala | General | 8:40 | 10:00 | 80 min |
+
+Al terminar Toby a las 8:20, Luna ya espera como urgencia y se atiende antes que Max. A las 8:40, Kira ya llegó y pasa antes que las consultas generales. A las 9:00 llega Rocky justo cuando termina Kira: Rocky se registra antes de llamar al siguiente y, por ser urgencia, pasa antes que Max, Simón y Nala.
+
+**Promedios manuales**
+
+- Urgencias: `(10 + 15 + 0) / 3 = 8,33 minutos`.
+- Generales: `(0 + 75 + 80 + 80) / 4 = 58,75 minutos`.
+
+## Comparación con la simulación
+
+La salida de `node src/simulacion.js` coincide con el orden, las horas de inicio y los promedios calculados a mano. No hubo discrepancias, por lo que no se requirió una corrección:
+
+```text
+Toby  08:00 (espera 0 min)
+Luna  08:20 (espera 10 min)
+Kira  08:40 (espera 15 min)
+Rocky 09:00 (espera 0 min)
+Max   09:20 (espera 75 min)
+Simón 09:40 (espera 80 min)
+Nala  10:00 (espera 80 min)
+
+Espera promedio de urgencias: 8,33 min
+Espera promedio de generales: 58,75 min
+```
+
 ## Pila (LIFO) y Sistema Deshacer / Rehacer (`Editor`)
 
 ### Justificación de `Pila` (Nodos + `tope` en $O(1)$ vs Arreglo)
