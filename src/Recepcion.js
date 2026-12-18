@@ -16,9 +16,18 @@ export class Recepcion {
         }
     }
 
+    estaVacia() {
+        return this.urgencias.estaVacia() && this.generales.estaVacia();
+    }
+
     llamarSiguiente() {
         if (!this.urgencias.estaVacia()) {
             return this.urgencias.desencolar();
+        }
+
+        if (this.generales.estaVacia()) {
+            console.log("La sala está vacía; no hay turnos para llamar.");
+            return null;
         }
 
         return this.generales.desencolar();

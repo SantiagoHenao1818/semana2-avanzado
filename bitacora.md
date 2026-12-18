@@ -605,3 +605,25 @@ Se eligió construir `Pila` con `Nodo` y una referencia `tope` en lugar de un ar
 | **6** | `rehacer` | `["A", "B"]` | `["AGREGAR B", "AGREGAR A"]` | `["ELIMINAR A"]` | Reaplica `agregar B` (vuelve B) y lo devuelve a deshacer. |
 | **7** | `agregar C` | `["A", "B", "C"]` | `["AGREGAR C", "AGREGAR B", "AGREGAR A"]` | `[]` | Acción nueva: entra `AGREGAR C` y se vacía `pilaRehacer`. |
 | **8** | `rehacer` | `["A", "B", "C"]` | `["AGREGAR C", "AGREGAR B", "AGREGAR A"]` | `[]` | `pilaRehacer` está vacía: retorna `false` y no altera el historial. |
+
+## Integración del motor Patitas v0.2
+
+Cuando termina una consulta, `simulacion.js` registra la atención en el historial correcto usando `Editor.agregar`. El programa comprueba que las siete atenciones queden asociadas a sus mascotas.
+
+En la primera atención se simula el error de guardar a Toby en el historial de Max. Al detectar que la mascota registrada no coincide con el turno, `Editor.deshacer()` retira esa atención de Max. Luego se guarda correctamente en Toby. La llegada real de Max se registra al terminar su propia consulta.
+
+Al finalizar, la sala queda vacía. Una llamada adicional a `Recepcion.llamarSiguiente()` muestra un mensaje y devuelve `null`, sin producir una excepción.
+
+### Estructuras, principios y complejidad
+
+`n` representa la cantidad de elementos; `r`, las acciones que haya que descartar de la pila de rehacer. Las complejidades de `Editor` incluyen el trabajo sobre la lista enlazada y el vaciado de rehacer al crear una acción nueva.
+
+| Estructura | Principio | Uso en Patitas | Complejidad de operaciones principales |
+|---|---|---|---|
+| `Nodo` | Referencia secuencial | Guarda un dato y el enlace al siguiente nodo. | Crear y acceder a sus referencias: O(1). |
+| `ListaEnlazada` | Secuencial | Almacena las atenciones de cada mascota. | Agregar al inicio/final: O(1); buscar, insertar después, eliminar, recorrer y acceder a la posición k: O(n). |
+| `Cola` | FIFO | Mantiene los turnos pendientes. | Encolar, desencolar, ver el frente, comprobar vacío y tamaño: O(1). |
+| `Pila` | LIFO | Conserva las acciones para deshacer y rehacer. | Apilar, desapilar, ver tope, comprobar vacío y tamaño: O(1). |
+| `RegistroClinico` | Secuencial por mascota | Asocia cada mascota con su lista de atenciones. | Registrar al final: O(1); calcular resumen o buscar vacunación: O(n). |
+| `Recepcion` | FIFO con prioridad | Usa una cola de urgencias y otra de generales; llama primero a urgencias. | Registrar llegada, llamar siguiente y comprobar sala vacía: O(1). |
+| `Editor` | LIFO + lista secuencial | Registra cambios y los revierte o reaplica sobre historiales. | Agregar: O(1), o O(r) al vaciar rehacer; eliminar: O(n + r); deshacer/rehacer: O(n) en el peor caso. |
