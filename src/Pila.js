@@ -1,4 +1,4 @@
-import { Nodo } from "./nodo.js";
+import { Nodo } from "./Nodo.js";
 
 export class Pila {
     constructor() {

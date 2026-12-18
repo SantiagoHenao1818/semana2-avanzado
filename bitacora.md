@@ -2,6 +2,35 @@
 
 **Proyecto:** Algoritmos con Estructuras de Nodos (JavaScript)  
 
+## Historial de Lola con nodos enlazados manualmente
+
+Cada `Nodo` guarda una atención en `dato` y una referencia `siguiente`, que inicia en `null`. En `pruebas/nodos.js` se crean tres nodos para Lola, una gata de 4 años, y se enlazan directamente en orden cronológico:
+
+```text
+cabeza
+  |
+  v
+[02/02 Vacunación | Dra. Ríos | $85.000]
+  ──siguiente──> [15/03 Control de peso | Dr. Gómez | $40.000]
+  ──siguiente──> [20/05 Limpieza dental | Dra. Ríos | $150.000]
+  ──siguiente──> null
+```
+
+El primer ciclo `while (actual !== null)` imprime las tres atenciones y avanza con `actual = actual.siguiente`. Un segundo recorrido suma sus costos y muestra **$275.000**. Ninguno de los recorridos usa índices ni arreglos.
+
+Después, la prueba asigna `null` a `nodo1.siguiente` y recorre otra vez desde `cabeza`:
+
+```text
+cabeza
+  |
+  v
+[Vacunación] ──siguiente──> null
+
+[Control de peso] ──> [Limpieza dental] ──> null
+```
+
+El recorrido desde `cabeza` ahora solo alcanza la vacunación: el ciclo termina al encontrar `null` y ya no puede seguir hacia los otros nodos. Las referencias `nodo2` y `nodo3` todavía existen en la prueba; quedaron desconectadas de la cadena que empieza en `cabeza`, no desaparecieron.
+
 ================================================================================
 1. NODO BASE & RUPTURA DE ENLACE
 ================================================================================

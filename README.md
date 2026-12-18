@@ -12,6 +12,8 @@ El código está separado en clases pequeñas para poder probar cada estructura 
 - **Organizar turnos:** la cola atiende los turnos en el mismo orden en que llegaron (FIFO: primero en entrar, primero en salir).
 - **Deshacer y rehacer cambios:** el editor usa pilas para registrar acciones de agregar o eliminar atenciones y permitir deshacerlas o volverlas a aplicar.
 - **Explorar las estructuras:** las pruebas muestran ejemplos de recorridos, cambios en `cabeza` y `cola`, orden de atención y comportamiento cuando una estructura está vacía.
+- **Recorrer nodos manualmente:** `pruebas/nodos.js` enlaza las atenciones de Lola, muestra el historial y calcula su costo sin usar arreglos ni índices.
+- **Probar inserciones en listas:** `pruebas/lista.js` verifica inserciones al inicio y al final con listas vacías, de un nodo y de varios nodos.
 
 ## Estructuras de datos del proyecto
 
@@ -43,11 +45,23 @@ node pruebas/cola.js
 
 Los tiempos del benchmark cambian según el equipo y la versión de Node.js.
 
+Para verificar las seis situaciones de inserción al inicio y al final de una lista enlazada, ejecuta:
+
+```bash
+node pruebas/lista.js
+```
+
+Para recorrer manualmente los nodos de las atenciones de Lola y observar el efecto de perder un enlace, ejecuta:
+
+```bash
+node pruebas/nodos.js
+```
+
 ## Estructura del Proyecto
 
 ```text
 ├── src/
-│   ├── nodo.js
+│   ├── Nodo.js
 │   ├── cola.js
 │   ├── ListaEnlazada.js
 │   ├── Pila.js
@@ -55,6 +69,8 @@ Los tiempos del benchmark cambian según el equipo y la versión de Node.js.
 │   ├── RegistroClinico.js
 │   └── reporte.js
 ├── pruebas/
+│   ├── lista.js
+│   ├── nodos.js
 │   ├── cola.js
 │   └── pruebas.js
 ├── bitacora.md
