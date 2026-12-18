@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { Cola } from "../src/cola.js";
+import { Cola } from "../src/Cola.js";
 
 const cola = new Cola();
 

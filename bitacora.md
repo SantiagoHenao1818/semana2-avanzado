@@ -541,8 +541,8 @@ Sea `n` la cantidad de elementos. El espacio auxiliar por operación no cuenta l
 Prueba ejecutada con `node pruebas/cola.js`, midiendo en cada caso 100.000 encolados/inserciones y 100.000 desencolados/extracciones:
 
 ```text
-Cola enlazada (100.000 encolar + desencolar): 4.792ms
-Array push + shift (100.000 encolar + desencolar): 4.738s
+Cola enlazada (100.000 encolar + desencolar): 4.031ms
+Array push + shift (100.000 encolar + desencolar): 578.644ms
 ```
 
 Son los tiempos de una ejecución concreta y pueden variar según el equipo y la versión de Node.js. El contraste concuerda con las complejidades: la cola enlazada realiza operaciones constantes; el arreglo con `shift()` realiza trabajo proporcional al número de elementos por extracción.

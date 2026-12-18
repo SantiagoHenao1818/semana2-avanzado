@@ -69,7 +69,7 @@ node pruebas/nodos.js
 ```text
 ├── src/
 │   ├── Nodo.js
-│   ├── cola.js
+│   ├── Cola.js
 │   ├── ListaEnlazada.js
 │   ├── Pila.js
 │   ├── Editor.js
