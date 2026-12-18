@@ -1,6 +1,6 @@
-import { Cola } from "./Cola.js";
+const { Cola } = require("../estructuras/Cola.js");
 
-export class Recepcion {
+class Recepcion {
     constructor() {
         this.urgencias = new Cola();
         this.generales = new Cola();
@@ -33,3 +33,5 @@ export class Recepcion {
         return this.generales.desencolar();
     }
 }
+
+module.exports = { Recepcion };

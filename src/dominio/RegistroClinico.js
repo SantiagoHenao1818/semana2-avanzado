@@ -1,6 +1,6 @@
-import { ListaEnlazada } from "./ListaEnlazada.js";
+const { ListaEnlazada } = require("../estructuras/ListaEnlazada.js");
 
-export class RegistroClinico {
+class RegistroClinico {
     constructor() {
         this.historiales = {};
     }
@@ -40,3 +40,5 @@ export class RegistroClinico {
         return lista.buscar((atencion) => atencion.motivo.toLowerCase().includes("vacun"));
     }
 }
+
+module.exports = { RegistroClinico };

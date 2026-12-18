@@ -1,96 +1,119 @@
-# Patitas Veterinaria
+# Patitas v1.0
 
-## ¿De qué trata?
+Patitas es un motor de demostración para una clínica veterinaria. Reúne historiales clínicos enlazados, recepción con prioridad para urgencias, registro de turnos, deshacer/rehacer acciones y un catálogo jerárquico de servicios.
 
-Este proyecto es una práctica de JavaScript basada en una clínica veterinaria. La idea es representar algunas situaciones del día a día —guardar las atenciones de las mascotas, organizar turnos y corregir cambios— usando estructuras de datos hechas con nodos enlazados.
+Está construido con Node.js y módulos CommonJS (`require`/`module.exports`). No necesita dependencias de terceros.
 
-El código está separado en clases pequeñas para poder probar cada estructura y ver cómo cambian sus referencias mientras se agregan, consultan o quitan elementos.
+## Requisitos
 
-## ¿Qué se puede hacer?
+- Node.js 18 o posterior.
+- Git (opcional, para clonar el repositorio).
 
-- **Guardar historiales clínicos:** cada mascota tiene una lista enlazada con sus atenciones. Se pueden agregar atenciones, calcular cuántas tiene y cuál es el costo total, además de consultar la última vacunación registrada.
-- **Generar reportes clínicos:** `src/reporte.js` muestra las atenciones, el total y la última vacunación de Lola, Toby y Mía.
-- **Organizar turnos:** la cola atiende los turnos en el mismo orden en que llegaron (FIFO: primero en entrar, primero en salir).
-- **Deshacer y rehacer cambios:** el editor usa pilas para registrar acciones de agregar o eliminar atenciones y permitir deshacerlas o volverlas a aplicar.
-- **Simular la recepción:** `src/simulacion.js` prioriza urgencias, calcula esperas, guarda las atenciones terminadas y demuestra cómo corregir un registro equivocado con deshacer.
-- **Explorar las estructuras:** las pruebas muestran ejemplos de recorridos, cambios en `cabeza` y `cola`, orden de atención y comportamiento cuando una estructura está vacía.
-- **Recorrer nodos manualmente:** `pruebas/nodos.js` enlaza las atenciones de Lola, muestra el historial y calcula su costo sin usar arreglos ni índices.
-- **Probar inserciones en listas:** `pruebas/lista.js` verifica inserciones al inicio y al final con listas vacías, de un nodo y de varios nodos.
-
-## Estructuras de datos del proyecto
-
-### Nodo y lista enlazada
-
-Un nodo guarda un dato y una referencia al siguiente nodo. La lista enlazada usa esos nodos para conservar las atenciones de cada mascota. Permite agregar al inicio o al final, recorrer los elementos, buscar uno y eliminarlo.
-
-### Cola de turnos
-
-La cola conserva referencias al frente y al final. Los turnos nuevos se agregan al final y se atiende primero el que lleva más tiempo esperando.
-
-### Pila y editor
-
-La pila trabaja con la regla LIFO (último en entrar, primero en salir). El editor la usa para guardar las acciones que se pueden deshacer y mantiene otra pila para las acciones que se pueden rehacer.
-
-## Cómo ejecutar las pruebas
-
-Necesitas tener Node.js instalado. Desde la carpeta del proyecto, ejecuta:
+## Obtener y ejecutar
 
 ```bash
-node pruebas/pruebas.js
+git clone https://github.com/SantiagoHenao1818/semana2-avanzado.git
+cd semana2-avanzado
+node demo.js
 ```
 
-Este archivo muestra pruebas de la lista enlazada y del editor. Para probar la cola y comparar el tiempo de encolar y desencolar turnos frente a `Array.push()` y `Array.shift()`, ejecuta:
+Los cambios v1.0 de este trabajo están en la copia local y no se han enviado al remoto; el comando de clonado mostrará esta versión cuando se publique. En la copia actual puedes ejecutar los comandos siguientes desde la raíz del proyecto.
+
+La demostración presenta, en cinco secciones:
+
+1. El catálogo y su jerarquía.
+2. La simulación de la mañana con urgencias prioritarias y tiempos de espera.
+3. La corrección de un registro equivocado mediante deshacer y rehacer.
+4. Los historiales finales de las mascotas atendidas.
+5. La búsqueda de un servicio, su ruta y el precio de un paquete.
+
+Para ejecutar las pruebas automatizadas:
 
 ```bash
-node pruebas/cola.js
+node pruebas/todo.js
 ```
 
-Los tiempos del benchmark cambian según el equipo y la versión de Node.js.
+Cada caso imprime `OK` o `FALLA`; si una prueba falla, el proceso termina con código distinto de cero. Las pruebas incluyen estructuras vacías, prioridad de recepción, secuencia de deshacer/rehacer, el catálogo y el desbordamiento de pila al recorrer recursivamente 100.000 nodos.
 
-Para cargar y mostrar los historiales clínicos de ejemplo, ejecuta:
-
-```bash
-node src/reporte.js
-```
-
-Para simular la mañana de recepción con urgencias prioritarias, tiempos de espera y registro de historiales, ejecuta:
-
-```bash
-node src/simulacion.js
-```
-
-Para verificar las seis situaciones de inserción al inicio y al final de una lista enlazada, ejecuta:
+También se pueden ejecutar las pruebas detalladas de cada práctica:
 
 ```bash
 node pruebas/lista.js
-```
-
-Para recorrer manualmente los nodos de las atenciones de Lola y observar el efecto de perder un enlace, ejecuta:
-
-```bash
+node pruebas/cola.js
+node pruebas/pruebas.js
 node pruebas/nodos.js
 ```
 
-## Estructura del Proyecto
+## Organización
 
 ```text
+├── demo.js
 ├── src/
-│   ├── Nodo.js
-│   ├── Cola.js
-│   ├── ListaEnlazada.js
-│   ├── Pila.js
-│   ├── Editor.js
-│   ├── RegistroClinico.js
-│   ├── Recepcion.js
+│   ├── estructuras/
+│   │   ├── Nodo.js
+│   │   ├── ListaEnlazada.js
+│   │   ├── Cola.js
+│   │   └── Pila.js
+│   ├── dominio/
+│   │   ├── RegistroClinico.js
+│   │   ├── Recepcion.js
+│   │   ├── Editor.js
+│   │   └── catalogo.js
 │   ├── reporte.js
 │   └── simulacion.js
 ├── pruebas/
+│   ├── todo.js
 │   ├── lista.js
-│   ├── nodos.js
 │   ├── cola.js
+│   ├── nodos.js
 │   └── pruebas.js
 ├── bitacora.md
 └── README.md
 ```
 
-En `src/` están las clases y estructuras principales; en `pruebas/`, los ejemplos ejecutables. La bitácora reúne diagramas, explicaciones de los enlaces y análisis de complejidad.
+## Estructuras y responsabilidades
+
+- **Nodo:** contiene un dato y la referencia al nodo siguiente.
+- **Lista enlazada:** conserva los historiales por mascota; soporta inserción, recorrido, búsqueda, inserción después de una coincidencia, eliminación y operaciones recursivas.
+- **Cola:** mantiene el orden FIFO de los turnos.
+- **Pila:** mantiene el orden LIFO de las acciones del editor.
+- **Registro clínico:** indexa una lista enlazada por mascota.
+- **Recepción:** utiliza una cola de urgencias y otra de consultas generales; llama primero a una urgencia.
+- **Editor:** guarda acciones en pilas de deshacer y rehacer. Una acción nueva descarta la pila de rehacer.
+- **Catálogo:** árbol de categorías y servicios recorrido recursivamente para búsquedas, rutas, paquetes y filtros por precio.
+
+## Complejidades
+
+`n` es la cantidad de nodos o servicios, `h` la profundidad máxima del árbol, `k` la cantidad de resultados de un filtro y `r` la cantidad de acciones descartadas al vaciar rehacer. La memoria auxiliar no incluye los datos que la estructura ya almacena.
+
+| Estructura | Operación | Tiempo | Memoria auxiliar |
+|---|---|---:|---:|
+| `Nodo` | Crear nodo / leer dato y enlace | O(1) | O(1) |
+| `ListaEnlazada` | Agregar al inicio o al final | O(1) | O(1) |
+| `ListaEnlazada` | Tamaño almacenado, comprobar vacío | O(1) | O(1) |
+| `ListaEnlazada` | Buscar, insertar después, eliminar | O(n) | O(1) |
+| `ListaEnlazada` | Recorrer, convertir a arreglo | O(n) | O(1) para recorrer; O(n) para arreglo |
+| `ListaEnlazada` | Tamaño/costo/búsqueda recursivos, imprimir al revés | O(n) | O(n) por pila de llamadas |
+| `Cola` | Encolar, desencolar, ver frente, vacío, tamaño | O(1) | O(1) por operación |
+| `Pila` | Apilar, desapilar, ver tope, vacío, tamaño | O(1) | O(1) por operación |
+| `RegistroClinico` | Registrar una atención al final | O(1) promedio | O(1) auxiliar |
+| `RegistroClinico` | Resumen y última vacunación | O(n) | O(1) auxiliar |
+| `Recepcion` | Registrar llegada, llamar siguiente, vacío | O(1) | O(1) auxiliar |
+| `Editor` | Agregar una atención | O(1 + r) por el vaciado de rehacer | O(1) por acción eliminada |
+| `Editor` | Eliminar, deshacer o rehacer | O(n) en el peor caso | O(1) auxiliar, además de la acción guardada |
+| Catálogo recursivo | Buscar, contar, calcular profundidad, listar, sumar paquete | O(n) | O(h) por pila de llamadas |
+| Catálogo recursivo | Filtrar servicios por rango | O(n) | O(h + k), incluye los resultados |
+| Catálogo recursivo | Crear ruta de servicio | O(n) | O(h) para la ruta y la pila |
+
+La lista enlazada permite insertar en sus extremos en tiempo constante porque conserva referencias a `cabeza` y `cola`. Buscar o eliminar requiere recorrer nodos. Las funciones recursivas de lista y catálogo consumen pila proporcional a la profundidad del recorrido; una lista extremadamente larga puede exceder el límite de llamadas de JavaScript. Por eso se prefiere la versión iterativa para historiales grandes.
+
+## Continuar el desarrollo
+
+Las clases se exportan como objetos CommonJS. Ejemplo:
+
+```javascript
+const { ListaEnlazada } = require("./src/estructuras/ListaEnlazada.js");
+const { RegistroClinico } = require("./src/dominio/RegistroClinico.js");
+```
+
+La bitácora [`bitacora.md`](./bitacora.md) reúne diagramas de referencias, cálculos manuales, trazas, casos borde y decisiones de complejidad de los MiniRetos.

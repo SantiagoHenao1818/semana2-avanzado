@@ -1,6 +1,6 @@
-import { Nodo } from "./Nodo.js";
+const { Nodo } = require("./Nodo.js");
 
-export class ListaEnlazada {
+class ListaEnlazada {
     constructor() {
         this.cabeza = null;
         this.cola = null;
@@ -130,4 +130,59 @@ export class ListaEnlazada {
 
         return null;
     }
+
+    tamanioRecursivo() {
+        return this._contarNodosRecursivo(this.cabeza);
+    }
+
+    _contarNodosRecursivo(actual) {
+        if (actual === null) {
+            return 0;
+        }
+
+        return 1 + this._contarNodosRecursivo(actual.siguiente);
+    }
+
+    costoTotalRecursivo() {
+        return this._sumarCostosRecursivo(this.cabeza);
+    }
+
+    _sumarCostosRecursivo(actual) {
+        if (actual === null) {
+            return 0;
+        }
+
+        return actual.dato.costo + this._sumarCostosRecursivo(actual.siguiente);
+    }
+
+    buscarRecursivo(condicion) {
+        return this._buscarRecursivo(this.cabeza, condicion);
+    }
+
+    _buscarRecursivo(actual, condicion) {
+        if (actual === null) {
+            return null;
+        }
+
+        if (condicion(actual.dato)) {
+            return actual.dato;
+        }
+
+        return this._buscarRecursivo(actual.siguiente, condicion);
+    }
+
+    imprimirAlReves() {
+        this._imprimirAlReves(this.cabeza);
+    }
+
+    _imprimirAlReves(actual) {
+        if (actual === null) {
+            return;
+        }
+
+        this._imprimirAlReves(actual.siguiente);
+        console.log(actual.dato);
+    }
 }
+
+module.exports = { ListaEnlazada };

@@ -698,3 +698,22 @@ Para el paquete de Cirugías, `Gata` cuesta $280.000 y `Perro` $500.000. El subt
 Si la función recursiva descontara en `Esterilización` y luego otra vez en `Cirugías`, produciría `$780.000 × 0,90 × 0,90 = $631.800`. Ese resultado aplica un descuento total del 19 %, no del 10 %, por eso es incorrecto. Se evita separando la suma recursiva (`sumarServicios`) de la aplicación única del descuento (`precioPaquete`).
 
 Si luego se agregaran subcategorías a `Cirugías`, la misma función las visitaría con llamadas recursivas y sumaría sus resultados; no se cambiaría el código.
+
+# Cierre: Patitas v1.0 y resumen de los 12 MiniRetos
+
+| MiniReto | Qué se construyó | Estructura elegida y motivo |
+|---:|---|---|
+| 1 | Nodo y cadena manual con las atenciones de Lola; recorrido y suma. | `Nodo` con referencia `siguiente`: muestra cómo se conectan objetos sin índices. |
+| 2 | Lista enlazada con inserción al inicio y al final y seis estados de referencia. | Lista enlazada con `cabeza` y `cola`: ambas inserciones son O(1). |
+| 3 | Búsqueda, inserción después de un nodo y eliminación con actualización de referencias. | Lista simplemente enlazada: permite modificar el historial recorriendo referencias, sin reindexar datos. |
+| 4 | Registro clínico separado por mascota, reporte de atenciones, costo y vacunación. | Un índice por nombre que guarda una lista enlazada por paciente. |
+| 5 | Cola FIFO, casos vacíos y comparación con `push`/`shift`. | Cola enlazada con `frente` y `final`: encolar y desencolar son O(1). |
+| 6 | Recepción con dos filas y prioridad para urgencias, más tiempos de espera. | Dos colas FIFO, una por prioridad, conservan el orden de llegada de cada grupo. |
+| 7 | Deshacer y rehacer acciones sobre historiales. | Dos pilas enlazadas LIFO: mantienen el orden de acciones y permiten revertirlas. |
+| 8 | Integración de recepción, historiales y editor; corrección de un registro equivocado. | `Editor` aplica acciones al `RegistroClinico` y usa las dos pilas para corregirlas. |
+| 9 | Catálogo anidado con conteo, listado y cálculo de profundidad. | Árbol de categorías y recursión para admitir cualquier profundidad. |
+| 10 | Búsqueda con ruta, precio de paquete y filtro por rango. | Recursión con retorno temprano para buscar; suma auxiliar para aplicar un solo descuento al total. |
+| 11 | Tamaño, costo y búsqueda recursivos; impresión inversa y prueba de 100.000 nodos. | Recursión sobre `siguiente`; la pila de llamadas permite imprimir al revés, pero tiene memoria O(n) y límite práctico. |
+| 12 | Demo de cinco secciones, pruebas automatizadas y documentación del producto. | CommonJS (`require`/`module.exports`) y separación de `estructuras/` y `dominio/` facilitan reutilizar módulos. |
+
+La demostración se ejecuta con `node demo.js`; la suite integrada, con `node pruebas/todo.js`. Las operaciones recursivas de lista se conservan como ejercicio, pero para historiales grandes se prefieren las iterativas: la llamada recursiva mantiene un marco por nodo y 100.000 nodos producen `RangeError: Maximum call stack size exceeded` en Node.js.

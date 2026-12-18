@@ -1,6 +1,6 @@
-import { Nodo } from "./Nodo.js";
+const { Nodo } = require("./Nodo.js");
 
-export class Pila {
+class Pila {
     constructor() {
         this.tope = null;
         this.cantidad = 0;
@@ -35,3 +35,5 @@ export class Pila {
         return valor;
     }
 }
+
+module.exports = { Pila };

@@ -1,6 +1,6 @@
-import { Pila } from "./Pila.js";
+const { Pila } = require("../estructuras/Pila.js");
 
-export class Editor {
+class Editor {
     constructor(registroClinico) {
         this.registro = registroClinico;
         this.pilaDeshacer = new Pila();
@@ -103,3 +103,5 @@ export class Editor {
         return true;
     }
 }
+
+module.exports = { Editor };

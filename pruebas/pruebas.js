@@ -1,7 +1,7 @@
-import assert from "node:assert/strict";
-import { ListaEnlazada } from "../src/ListaEnlazada.js";
-import { RegistroClinico } from "../src/RegistroClinico.js";
-import { Editor } from "../src/Editor.js";
+const assert = require("node:assert/strict");
+const { ListaEnlazada } = require("../src/estructuras/ListaEnlazada.js");
+const { RegistroClinico } = require("../src/dominio/RegistroClinico.js");
+const { Editor } = require("../src/dominio/Editor.js");
 
 function revisarCaso(titulo, lista) {
     console.log(`\n--- ${titulo} ---`);

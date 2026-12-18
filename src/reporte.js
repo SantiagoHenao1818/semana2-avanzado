@@ -1,4 +1,4 @@
-import { RegistroClinico } from "./RegistroClinico.js";
+const { RegistroClinico } = require("./dominio/RegistroClinico.js");
 
 const registro = new RegistroClinico();
 

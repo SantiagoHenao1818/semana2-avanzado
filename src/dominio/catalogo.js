@@ -1,7 +1,6 @@
-import assert from "node:assert/strict";
-import { pathToFileURL } from "node:url";
+const assert = require("node:assert/strict");
 
-export const catalogo = {
+const catalogo = {
     nombre: "Patitas",
     servicios: [],
     subcategorias: [
@@ -47,7 +46,7 @@ export const catalogo = {
     ],
 };
 
-export function contarServicios(categoria) {
+function contarServicios(categoria) {
     let total = categoria.servicios.length;
 
     for (const subcategoria of categoria.subcategorias) {
@@ -57,7 +56,7 @@ export function contarServicios(categoria) {
     return total;
 }
 
-export function listarCatalogo(categoria, nivel = 0) {
+function listarCatalogo(categoria, nivel = 0) {
     const sangria = " ".repeat(nivel * 2);
     console.log(`${sangria}${categoria.nombre}`);
 
@@ -72,7 +71,7 @@ export function listarCatalogo(categoria, nivel = 0) {
     }
 }
 
-export function profundidad(categoria) {
+function profundidad(categoria) {
     if (categoria.subcategorias.length === 0) {
         return 1;
     }
@@ -85,7 +84,7 @@ export function profundidad(categoria) {
     return profundidadMaxima + 1;
 }
 
-export function buscarServicio(categoria, nombre) {
+function buscarServicio(categoria, nombre) {
     for (const servicio of categoria.servicios) {
         if (servicio.nombre === nombre) {
             return servicio;
@@ -119,7 +118,7 @@ function buscarRuta(categoria, nombre) {
     return null;
 }
 
-export function rutaDeServicio(categoria, nombre) {
+function rutaDeServicio(categoria, nombre) {
     return buscarRuta(categoria, nombre);
 }
 
@@ -136,11 +135,11 @@ function sumarServicios(categoria) {
     return total;
 }
 
-export function precioPaquete(categoria) {
+function precioPaquete(categoria) {
     return sumarServicios(categoria) * 0.9;
 }
 
-export function serviciosEnRango(categoria, min, max) {
+function serviciosEnRango(categoria, min, max) {
     const encontrados = [];
 
     for (const servicio of categoria.servicios) {
@@ -250,6 +249,17 @@ function demostrarCatalogo() {
     listarCatalogo(catalogo);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+module.exports = {
+    catalogo,
+    contarServicios,
+    listarCatalogo,
+    profundidad,
+    buscarServicio,
+    rutaDeServicio,
+    precioPaquete,
+    serviciosEnRango,
+};
+
+if (require.main === module) {
     demostrarCatalogo();
 }
