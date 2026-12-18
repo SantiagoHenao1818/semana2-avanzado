@@ -233,7 +233,7 @@ function demostrarCatalogo() {
     especializada.subcategorias.push({
         nombre: "Oftalmología",
         servicios: [
-            { nombre: "Examen oftalmológico", precio: 95000 },
+            { nombre: "Examen oftalmológico", precio: 220000 },
         ],
         subcategorias: [],
     });
@@ -244,6 +244,7 @@ function demostrarCatalogo() {
     assert.equal(serviciosActualizados, 10);
     assert.equal(profundidad(especializada), 2);
     assert.equal(profundidadActualizada, 3);
+    assert.equal(serviciosEnRango(catalogo, 80000, 150000).length, 5);
 
     console.log(`\nCatálogo actualizado: ${serviciosActualizados} servicios, ${profundidadActualizada} niveles.`);
     listarCatalogo(catalogo);
