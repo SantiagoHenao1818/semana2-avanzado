@@ -600,7 +600,7 @@ Se eligió construir `Pila` con `Nodo` y una referencia `tope` en lugar de un ar
 | **1** | `agregar A` | `["A"]` | `["AGREGAR A"]` | `[]` | Se registra A y entra a deshacer. |
 | **2** | `agregar B` | `["A", "B"]` | `["AGREGAR B", "AGREGAR A"]` | `[]` | Se registra B; queda en el tope de deshacer. |
 | **3** | `eliminar A` | `["B"]` | `["ELIMINAR A", "AGREGAR B", "AGREGAR A"]` | `[]` | Se elimina A y queda `ELIMINAR A` en el tope. |
-| **4** | `deshacer` | `["B", "A"]` | `["AGREGAR B", "AGREGAR A"]` | `["ELIMINAR A"]` | Revierte `eliminar A` (vuelve A) y pasa la acción a rehacer. |
+| **4** | `deshacer` | `["A", "B"]` | `["AGREGAR B", "AGREGAR A"]` | `["ELIMINAR A"]` | Revierte `eliminar A` en su posición original y pasa la acción a rehacer. |
 | **5** | `deshacer` | `["A"]` | `["AGREGAR A"]` | `["AGREGAR B", "ELIMINAR A"]` | Revierte `agregar B` (quita B) y apila `AGREGAR B` en rehacer. |
 | **6** | `rehacer` | `["A", "B"]` | `["AGREGAR B", "AGREGAR A"]` | `["ELIMINAR A"]` | Reaplica `agregar B` (vuelve B) y lo devuelve a deshacer. |
 | **7** | `agregar C` | `["A", "B", "C"]` | `["AGREGAR C", "AGREGAR B", "AGREGAR A"]` | `[]` | Acción nueva: entra `AGREGAR C` y se vacía `pilaRehacer`. |

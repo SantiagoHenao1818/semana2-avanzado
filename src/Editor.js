@@ -27,54 +27,78 @@ export class Editor {
         const lista = this.registro.historiales[mascota];
         if (!lista) return null;
 
-        const borrado = lista.eliminar(condicion);
+        let nodoAnterior = null;
+        let actual = lista.cabeza;
+
+        while (actual !== null && !condicion(actual.dato)) {
+            nodoAnterior = actual;
+            actual = actual.siguiente;
+        }
+
+        if (actual === null) return null;
+
+        const datoAnterior = nodoAnterior === null ? null : nodoAnterior.dato;
+        const borrado = lista.eliminar((dato) => dato === actual.dato);
         if (borrado === null) return null;
 
         this.pilaDeshacer.apilar({
             tipo: "ELIMINAR",
             mascota,
-            atencion: borrado
+            atencion: borrado,
+            datoAnterior
         });
         this._limpiarRehacer();
         return borrado;
     }
 
     deshacer() {
-        if (this.pilaDeshacer.estaVacia()) {
-            return false;
-        }
-
-        const accion = this.pilaDeshacer.desapilar();
+        const accion = this.pilaDeshacer.verTope();
+        if (accion === null) return false;
 
         if (accion.tipo === "AGREGAR") {
             const lista = this.registro.historiales[accion.mascota];
-            if (lista) {
-                lista.eliminar((d) => d === accion.atencion);
+            if (!lista || lista.eliminar((dato) => dato === accion.atencion) === null) {
+                throw new Error("No se pudo deshacer la atención agregada.");
             }
         } else if (accion.tipo === "ELIMINAR") {
-            this.registro.registrarAtencion(accion.mascota, accion.atencion);
+            const lista = this.registro.historiales[accion.mascota];
+            if (!lista) {
+                throw new Error("No se encontró el historial para restaurar la atención.");
+            }
+
+            if (accion.datoAnterior === null) {
+                lista.agregarAlInicio(accion.atencion);
+            } else if (!lista.insertarDespuesDe(
+                (dato) => dato === accion.datoAnterior,
+                accion.atencion,
+            )) {
+                throw new Error("No se pudo restaurar la posición original de la atención.");
+            }
+        } else {
+            throw new Error(`Tipo de acción desconocido: ${accion.tipo}`);
         }
 
+        this.pilaDeshacer.desapilar();
         this.pilaRehacer.apilar(accion);
         return true;
     }
 
     rehacer() {
-        if (this.pilaRehacer.estaVacia()) {
-            return false;
-        }
-
-        const accion = this.pilaRehacer.desapilar();
+        const accion = this.pilaRehacer.verTope();
+        if (accion === null) return false;
 
         if (accion.tipo === "AGREGAR") {
             this.registro.registrarAtencion(accion.mascota, accion.atencion);
         } else if (accion.tipo === "ELIMINAR") {
             const lista = this.registro.historiales[accion.mascota];
-            if (lista) {
-                lista.eliminar((d) => d === accion.atencion);
+            if (!lista || lista.eliminar((dato) => dato === accion.atencion) === null) {
+                throw new Error("No se pudo rehacer la eliminación de la atención.");
             }
+        } else {
+            throw new Error(`Tipo de acción desconocido: ${accion.tipo}`);
         }
 
+        this.pilaRehacer.desapilar();
         this.pilaDeshacer.apilar(accion);
         return true;
     }
