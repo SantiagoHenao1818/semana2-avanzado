@@ -627,3 +627,38 @@ Al finalizar, la sala queda vacía. Una llamada adicional a `Recepcion.llamarSig
 | `RegistroClinico` | Secuencial por mascota | Asocia cada mascota con su lista de atenciones. | Registrar al final: O(1); calcular resumen o buscar vacunación: O(n). |
 | `Recepcion` | FIFO con prioridad | Usa una cola de urgencias y otra de generales; llama primero a urgencias. | Registrar llegada, llamar siguiente y comprobar sala vacía: O(1). |
 | `Editor` | LIFO + lista secuencial | Registra cambios y los revierte o reaplica sobre historiales. | Agregar: O(1), o O(r) al vaciar rehacer; eliminar: O(n + r); deshacer/rehacer: O(n) en el peor caso. |
+
+## Diseño previo: catálogo recursivo de servicios
+
+El catálogo de ejemplo tiene un nodo raíz con cuatro categorías y nueve servicios en total. Cada categoría contiene `nombre`, `servicios` y `subcategorias`; cada servicio contiene `nombre` y `precio`. Inicialmente las categorías no tienen subcategorías, por lo que la profundidad del árbol desde la raíz es 2 niveles. Luego se agregará `Oftalmología` bajo `Especializada`, con un servicio; el conteo subirá a 10 y la profundidad de la raíz a 3.
+
+### `contarServicios(categoria)`
+
+- **Caso base:** si la categoría no tiene subcategorías, devuelve la cantidad de servicios que contiene.
+- **Reducción:** para cada subcategoría, llama a `contarServicios` con ese nodo hijo, que representa un árbol más pequeño.
+- **Combinación:** suma los servicios de la categoría actual y los resultados de todas las llamadas recursivas.
+
+### `listarCatalogo(categoria, nivel)`
+
+- **Caso base:** si no hay subcategorías, imprime la categoría y sus servicios con el nivel de sangría actual y termina.
+- **Reducción:** para cada subcategoría, llama a `listarCatalogo` con esa hija y `nivel + 1`.
+- **Combinación:** imprime primero la categoría y sus servicios con `" ".repeat(nivel * 2)`; luego las llamadas imprimen, en orden, cada rama con mayor sangría.
+
+### `profundidad(categoria)`
+
+- **Caso base:** si no hay subcategorías, devuelve `1`, el nivel de la categoría actual.
+- **Reducción:** calcula recursivamente la profundidad de cada subcategoría.
+- **Combinación:** devuelve `1 +` la profundidad máxima entre las subcategorías.
+
+### Traza previa de `contarServicios` sobre `Cirugías`
+
+En el catálogo inicial, `Cirugías` contiene dos servicios y no tiene subcategorías. La llamada llega al caso base:
+
+```text
+contarServicios(Cirugías)
+  servicios propios = 2
+  subcategorías = []
+  retorna 2
+```
+
+Si luego se agregaran subcategorías a `Cirugías`, la misma función las visitaría con llamadas recursivas y sumaría sus resultados; no se cambiaría el código.
